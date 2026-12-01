@@ -1,95 +1,40 @@
-'use client'
-
-import { useState } from 'react'
-import { supabase } from '@/lib/supabase'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-
-export default function LoginPage() {
-  const router = useRouter()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
-
-    if (error) {
-      setError(error.message)
-      setLoading(false)
-    } else {
-      router.push('/dashboard')
-      router.refresh()
-    }
-  }
-
+import Link from "next/link";
+import AuthForm from "@/components/auth/auth-form";
+import { Wordmark } from "@/components/app-shell";
+import { isConfigured } from "@/lib/config";
+import { redirect } from "next/navigation";
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; error?: string; notice?: string }>;
+}) {
+  if (!isConfigured()) redirect("/preview");
+  const params = await searchParams;
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="max-w-md w-full space-y-8 p-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold">Habituwill</h1>
-          <p className="mt-2 text-gray-600">Sign in to your account</p>
-        </div>
-
-        <form onSubmit={handleLogin} className="space-y-4 w-full max-w-sm">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-2">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full px-3 py-2 border rounded-md"
-              placeholder="you@example.com"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-2">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full px-3 py-2 border rounded-md"
-              placeholder="••••••••"
-            />
-          </div>
-
-          {error && (
-            <div className="text-red-600 text-sm">{error}</div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 disabled:opacity-50"
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-
-        <p className="text-center text-sm">
-          Don't have an account?{' '}
-          <Link href="/signup" className="text-blue-600 hover:underline">
-            Sign up
-          </Link>
+    <main className="auth-page">
+      <Wordmark />
+      <section className="auth-card">
+        <span className="eyebrow">BACK TO YOUR PEOPLE</span>
+        <h1>Good to see you.</h1>
+        <p className="muted">
+          Your next check-in is a small commitment worth keeping.
         </p>
-      </div>
-    </div>
-  )
+        {params.notice === "password-reset" && (
+          <p role="status">
+            Your password has been changed. Sign in with your new password.
+          </p>
+        )}
+        {params.error && (
+          <p className="form-error" role="alert">
+            That confirmation link could not be verified. Try signing in or use
+            the confirmation email link below to request a fresh one.
+          </p>
+        )}
+        <AuthForm mode="login" next={params.next || "/dashboard"} />
+      </section>
+      <Link className="muted small" href="/demo">
+        Explore a sample challenge
+      </Link>
+    </main>
+  );
 }
