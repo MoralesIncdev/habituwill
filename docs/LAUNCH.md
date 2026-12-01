@@ -1,6 +1,6 @@
 # January 1, 2027 launch
 
-Status as of December 1: first working increment on a development branch. No hosted database migration, public deployment, DNS change, or real-participant acceptance test has occurred.
+Status as of December 1: dedicated Vercel and Supabase staging projects are connected at https://antehabit-staging.vercel.app. Two schema migrations are applied. Independent synthetic accounts passed the shared challenge and private-photo checks; a browser submission survived reload and was visible to another account. No purchased-domain DNS change or real-participant rehearsal has occurred.
 
 ## Product contract
 
@@ -45,8 +45,18 @@ Use a test project and synthetic records. Record the deployment URL, commit, mig
 
 Implemented: branded landing page; explicit isolated sample; Supabase auth callback/session plumbing; private challenge creation; agreement acceptance/invitations; host start; shared daily proof; optional private photos; group feed/roster; timezone-based elimination and completion; audit events; protected deadline endpoint; additive schema and authorization tests.
 
-Not yet implemented or verified: a connected hosted project; real email delivery and password reset; automated reminders; a shareable finish recap; account deletion and retention jobs; reporting/moderation; outage/grace/appeal policy and tooling; operational monitoring/backups; hosted service integration tests; rehearsal; production deployment and domain routing. The default no-cash increment is not a final decision about future paid stakes.
+Not yet implemented or verified: real email delivery and password reset; automated reminders; a shareable finish recap; account deletion and retention jobs; reporting/moderation; outage/grace/appeal policy and tooling; operational monitoring/backups; real-device and email integration tests; rehearsal; public launch and purchased-domain routing. The default no-cash increment is not a final decision about future paid stakes.
 
 ## Rehearsal signals
 
 Count invitations accepted, participants who post their first proof, returning participants each day, submission failures, unexplained eliminations, and support requests. Ask testers whether the group made them more likely to show up. With 5–8 people, use individual outcomes and explanations, not impressive-looking percentages. Require zero unresolved access leaks, duplicate eliminations, or lost accepted submissions before opening the January cohort.
+
+## December 1 staging evidence
+
+The dedicated staging deployment uses the challenge branch and separate Supabase project `ikrbbeobriiunqcsubqy`. Public app configuration is scoped to the staging Vercel project; no service-role key was placed in the browser or app configuration.
+
+Passed with synthetic preconfirmed fixtures: three independent password sessions; profile creation; host challenge creation; required agreement acceptance; participant join; host-only start; two daily submissions; shared record visibility; update uniqueness; outsider read/RPC denial; browser login and server-action update; persistence after reload; independent participant observation of the browser update; private photo upload; group access only after the photo is linked to proof; outsider photo denial; and retention of submitted photo objects. The deployment's error/fatal runtime log scan returned no matching entries during this check.
+
+Supabase's advisors completed security, performance, and health checks with no critical findings. They flag the deliberate privileged RPC endpoints, the anonymous invitation preview, one profile-policy initialization optimization, and three missing foreign-key indexes. The RPCs are the intentional scoped write API, with explicit authorization and execute grants; invitation preview exposes agreement details only. Keep these exceptions under review and address the performance items before growing beyond the small cohort. Do not call this an entirely clean advisor report.
+
+The auth Site URL and callback allowlist are configured for the staging origin. Real signup email delivery and confirmation have not been exercised. Mobile camera/upload behavior, scheduled deadline operation, finish recap, recovery/deletion, retention, moderation, and outage handling remain release gates.

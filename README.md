@@ -17,8 +17,8 @@ Open `http://localhost:3000`. The landing page leads to `/demo` when Supabase is
 
 ## Connect a Supabase staging project
 
-1. Inspect the selected project's schema, authentication configuration, and storage policies; back up any existing data. These migrations have **not** been applied to a hosted project. Do not run a blind reset against the unidentified legacy database.
-2. Apply `supabase/migrations/202612010001_challenge_core.sql`, followed by `202612010002_private_photos.sql`, once each using the project's migration workflow. They add `ah_` tables and a private `antehabit-proof` bucket, preserving legacy application tables. They expect the standard Supabase `auth` and `storage` schemas and roles.
+1. Inspect the selected project's schema, authentication configuration, and storage policies; back up any existing data. The dedicated `antehabit-staging` project has these migrations applied; inspect migration history before applying to another project. Do not run a blind reset against the unidentified legacy database.
+2. Apply `supabase/migrations/20261201172517_antehabit_challenge_core.sql`, followed by `20261201172530_antehabit_private_photos.sql`, once each using the project's migration workflow. They add `ah_` tables and a private `antehabit-proof` bucket, preserving legacy application tables. They expect the standard Supabase `auth` and `storage` schemas and roles.
 3. Copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL`. The legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` is also accepted. Public keys are safe to expose only with the included authorization policies. Never use the service-role key as a public key.
 4. Configure Supabase Auth's Site URL and permitted redirect URLs for staging and `http://localhost:3000/auth/confirm`. The signup confirmation flow uses Supabase's PKCE code exchange at `/auth/confirm`; verify the project's confirmation template and delivery with real mailboxes. An invite's internal destination is preserved after authentication. Use separate browser sessions for the acceptance test.
 5. Restart the server after changing environment variables. Create a host and participant, create a future-dated challenge, copy the private invitation, join and accept the rules, then start as host. Live writes go through authenticated database functions; browser-local state is only used by `/demo`.
@@ -50,10 +50,21 @@ npm run build
 npm audit
 ```
 
-Tests run the actual migrations in PGlite PostgreSQL with test-only Supabase Auth/Storage schema stubs and authenticated roles. They cover shared records, outsider access, joins, required logs, duplicate submissions, missed days, late posting, completion, redirects, timezone boundaries, and photo ownership/access. This is not proof of hosted Supabase configuration, email delivery, Storage service behavior, or multi-device operation; those require the staging acceptance test in [docs/LAUNCH.md](docs/LAUNCH.md).
+Tests run the actual migrations in PGlite PostgreSQL with test-only Supabase Auth/Storage schema stubs and authenticated roles. They cover shared records, outsider access, joins, required logs, duplicate submissions, missed days, late posting, completion, redirects, timezone boundaries, and photo ownership/access. Hosted staging verification additionally covered independent password sessions, the group loop, a browser-submitted update observed by another account, and private Storage access. Real email confirmation, phone photo handling, and multi-device operation still require the acceptance test in [docs/LAUNCH.md](docs/LAUNCH.md).
 
 ## Deployment
 
 Build with `npm run build` and run with `npm start` on a Next.js-compatible host. Configure environment variables at build and runtime. Do not cache authenticated responses in a CDN. Verify staging before making accounts public.
 
 The intended canonical domain is `antehabit.com`; `antehabit.co` should permanently redirect to it once deployment and TLS are verified. Both domains were reported purchased by the founder on November 30, 2026. No DNS records or domain settings have been changed. Use the selected host's actual DNS instructions after connecting the deployment; do not guess addresses.
+
+## Current staging
+
+- App: https://antehabit-staging.vercel.app (Vercel authentication protection is preserved).
+- Vercel project: `greatadco-3037s-projects/antehabit-staging`; tracked branch: `feat/antehabit-launch-foundation`.
+- Supabase: `antehabit-staging`, ref `ikrbbeobriiunqcsubqy`, `us-east-1`, in the founder-selected organization. Provider quote was $0/month at creation.
+- Auth Site URL is the staging app origin. Allowed callbacks are `/auth/confirm` and `/auth/confirm?next=**` on that origin. Confirmation remains enabled; no custom mail service has been configured.
+- Two versioned migrations are recorded in the hosted database. Local filenames match the returned migration versions to keep future deployment history consistent.
+- Verification used three synthetic, preconfirmed accounts. Two joined a five-day synthetic challenge; the third was denied access. Credentials are kept outside the repository. Do not use these accounts for personal records.
+
+The hosted test verifies existing-account password sign-in, challenge writes/reads, server actions, and Storage policies. It does not verify signup mail delivery or clicking a real confirmation email. Staging is suitable for the synthetic challenge rehearsal; broader enrollment remains gated by the launch checklist.

@@ -17,7 +17,7 @@ async function fixture() {
   await db.exec(
     await readFile(
       new URL(
-        "../supabase/migrations/202612010001_challenge_core.sql",
+        "../supabase/migrations/20261201172517_antehabit_challenge_core.sql",
         import.meta.url,
       ),
       "utf8",
@@ -39,7 +39,7 @@ async function storageFixture(db: PGlite) {
   await db.exec(
     await readFile(
       new URL(
-        "../supabase/migrations/202612010002_private_photos.sql",
+        "../supabase/migrations/20261201172530_antehabit_private_photos.sql",
         import.meta.url,
       ),
       "utf8",
