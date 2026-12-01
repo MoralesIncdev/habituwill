@@ -1,28 +1,27 @@
-'use client'
-
-import { useState } from 'react'
-import { supabase } from '@/lib/supabase'
-import { useRouter } from 'next/navigation'
-
+"use client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { browserClient } from "@/lib/supabase";
 export default function LogoutButton() {
-  const router = useRouter()
-  const [loading, setLoading] = useState(false)
-
-  const handleLogout = async () => {
-    setLoading(true)
-    await supabase.auth.signOut()
-    setLoading(false)
-    router.push('/login')
-    router.refresh()
-  }
-
+  const router = useRouter();
+  const [error, setError] = useState("");
   return (
-    <button
-      onClick={handleLogout}
-      disabled={loading}
-      className="px-3 py-1 rounded bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
-    >
-      {loading ? 'Signing out...' : 'Sign out'}
-    </button>
-  )
+    <>
+      <button
+        className="text-button"
+        onClick={async () => {
+          const { error } = await browserClient().auth.signOut();
+          if (error) {
+            setError("Could not sign out. Please retry.");
+            return;
+          }
+          router.push("/");
+          router.refresh();
+        }}
+      >
+        Sign out
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
 }

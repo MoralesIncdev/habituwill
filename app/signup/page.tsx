@@ -1,24 +1,29 @@
-import SignupForm from '@/components/auth/signup-form'
-import Link from 'next/link'
-
-export default function SignupPage() {
+import Link from "next/link";
+import AuthForm from "@/components/auth/auth-form";
+import { Wordmark } from "@/components/app-shell";
+import { isConfigured } from "@/lib/config";
+import { redirect } from "next/navigation";
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  if (!isConfigured()) redirect("/preview");
+  const params = await searchParams;
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="max-w-md w-full space-y-8 p-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold">Habituwill</h1>
-          <p className="mt-2 text-gray-600">Create your account</p>
-        </div>
-
-        <SignupForm />
-
-        <p className="text-center text-sm">
-          Already have an account?{' '}
-          <Link href="/login" className="text-blue-600 hover:underline">
-            Sign in
-          </Link>
+    <main className="auth-page">
+      <Wordmark />
+      <section className="auth-card">
+        <span className="eyebrow">MAKE IT A COMMITMENT</span>
+        <h1>Show up, together.</h1>
+        <p className="muted">
+          Create your account to start a challenge or join your people.
         </p>
-      </div>
-    </div>
-  )
+        <AuthForm mode="signup" next={params.next || "/dashboard"} />
+      </section>
+      <Link className="muted small" href="/demo">
+        Explore a sample challenge
+      </Link>
+    </main>
+  );
 }

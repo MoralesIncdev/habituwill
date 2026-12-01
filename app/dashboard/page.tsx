@@ -1,90 +1,98 @@
-import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation'
-import { createServerClient } from '@supabase/ssr'
-import LogoutButton from '@/components/auth/logout-button'
-import Link from 'next/link'
-
+import Link from "next/link";
+import { AppShell } from "@/components/app-shell";
+import { requireUser } from "@/lib/server";
+import { formatDate, type Challenge } from "@/lib/domain";
+export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
-  const cookieStore = await cookies()
-  
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll()
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            )
-          } catch {
-            // The `setAll` method was called from a Server Component.
-            // This can be ignored if you have middleware refreshing
-            // user sessions.
-          }
-        },
-      },
-    }
-  )
-
-  const { data: { session } } = await supabase.auth.getSession()
-
-  if (!session) {
-    redirect('/signup')
-  }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', session.user.id)
-    .single()
-
+  const { client, user } = await requireUser();
+  const { error: profileError } = await client.rpc("ah_ensure_profile");
+  const { data, error } = await client
+    .from("ah_challenges")
+    .select("*")
+    .order("created_at", { ascending: false });
+  const { data: profile } = await client
+    .from("ah_profiles")
+    .select("display_name")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const name = profile?.display_name || "Member";
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-3xl font-bold">
-            Welcome, {profile?.name || 'User'}!
-          </h1>
-          <LogoutButton />
-        </div>
-
-        {/* Stats Card */}
-        <div className="bg-white rounded-lg shadow p-6 mb-6">
-          <h2 className="text-xl font-semibold mb-4">Your Stats</h2>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="text-center">
-              <div className="text-3xl font-bold">{profile?.total_challenges || 0}</div>
-              <div className="text-gray-600">Challenges</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold">{profile?.current_streak || 0}</div>
-              <div className="text-gray-600">Current Streak</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold">{profile?.total_check_ins || 0}</div>
-              <div className="text-gray-600">Check-ins</div>
-            </div>
+    <AppShell name={name}>
+      <main className="page-content">
+        <header className="page-heading heading-row">
+          <div>
+            <span className="eyebrow">YOUR COMMITMENTS</span>
+            <h1>Good to see you, {name.split(" ")[0]}.</h1>
+            <p className="muted">
+              Consistency starts with the next small thing.
+            </p>
           </div>
-        </div>
-
-        {/* Challenges Section */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold">Your Challenges</h2>
-            <Link
-              href="/challenges/new"
-              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 font-medium"
-            >
-              + Create Challenge
+          <Link className="button" href="/challenges/new">
+            Create a challenge
+          </Link>
+        </header>
+        {error || profileError ? (
+          <section className="panel empty-state">
+            <h2>Your groups could not load.</h2>
+            <p className="muted">
+              Your account is signed in. Please try again shortly.
+            </p>
+          </section>
+        ) : data?.length ? (
+          <div className="challenge-grid">
+            {(data as Challenge[]).map((c) => (
+              <Link
+                className="challenge-card"
+                href={`/challenges/${c.id}`}
+                key={c.id}
+              >
+                <span className="eyebrow">
+                  {c.status === "draft"
+                    ? "INVITING YOUR PEOPLE"
+                    : c.status.toUpperCase()}
+                </span>
+                <h2>{c.name}</h2>
+                <p className="muted">
+                  {c.description || "Daily proof. A group that notices."}
+                </p>
+                <div className="card-bottom">
+                  <span>
+                    {formatDate(c.start_date)} – {formatDate(c.end_date)}
+                  </span>
+                  <span className="status-pill">
+                    {c.status === "draft"
+                      ? "Draft"
+                      : c.status === "completed"
+                        ? "Finished"
+                        : "In progress"}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <section className="panel empty-state">
+            <span className="large-symbol" aria-hidden="true">
+              ＋
+            </span>
+            <h2>A fresh start needs a few good people.</h2>
+            <p className="muted">
+              Create your first challenge, or use an invite from a friend to
+              join theirs.
+            </p>
+            <Link className="button" href="/challenges/new">
+              Start your first challenge
             </Link>
-          </div>
-          <p className="text-gray-600">No challenges yet. Create your first one!</p>
-        </div>
-      </div>
-    </div>
-  )
+          </section>
+        )}
+        <section className="quiet-note">
+          <span className="eyebrow">THE ANTEHABIT WAY</span>
+          <p>
+            Agree on the rules. Leave daily proof. Let your people keep you
+            accountable.
+          </p>
+        </section>
+      </main>
+    </AppShell>
+  );
 }
