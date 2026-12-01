@@ -50,24 +50,24 @@ npm run build
 npm audit
 ```
 
-Tests run the actual migrations in PGlite PostgreSQL with test-only Supabase Auth/Storage schema stubs and authenticated roles. They cover shared records, outsider access, joins, required logs, duplicate submissions, missed days, late posting, completion, redirects, timezone boundaries, and photo ownership/access. Hosted staging verification additionally covered independent password sessions, the group loop, a browser-submitted update observed by another account, and private Storage access. Real email confirmation, phone photo handling, and multi-device operation still require the acceptance test in [docs/LAUNCH.md](docs/LAUNCH.md).
+Tests run the actual migrations in PGlite PostgreSQL with test-only Supabase Auth/Storage schema stubs and authenticated roles. They cover shared records, outsider access, joins, required logs, duplicate submissions, missed days, late posting, completion, redirects, timezone boundaries, and photo ownership/access. Hosted staging verification additionally covered independent password sessions, the group loop, a browser-submitted update observed by another account, and private Storage access. Real email confirmation and recovery are verified below. Phone photo handling and multi-device operation still require the acceptance test in [docs/LAUNCH.md](docs/LAUNCH.md).
 
 ## Deployment
 
 Build with `npm run build` and run with `npm start` on a Next.js-compatible host. Configure environment variables at build and runtime. Do not cache authenticated responses in a CDN. Verify staging before making accounts public.
 
-The intended canonical domain is `antehabit.com`; `antehabit.co` should permanently redirect to it once deployment and TLS are verified. Both domains were reported purchased by the founder on November 30, 2026. No DNS records or domain settings have been changed. Use the selected host's actual DNS instructions after connecting the deployment; do not guess addresses.
+The intended canonical domain is `antehabit.com`; `antehabit.co` should permanently redirect to it once deployment and TLS are verified. Both domains were reported purchased by the founder on November 30, 2026. Only the dedicated email sender DNS has changed; website routing remains pending. Use the selected host's actual DNS instructions after connecting the deployment; do not guess addresses.
 
 ## Current staging
 
-- App: https://antehabit-staging.vercel.app (Vercel authentication protection is preserved).
+- App: https://antehabit-staging.vercel.app (publicly reachable for approved tester onboarding; AnteHabit account and group authorization remain enforced).
 - Vercel project: `greatadco-3037s-projects/antehabit-staging`; tracked branch: `feat/antehabit-launch-foundation`.
 - Supabase: `antehabit-staging`, ref `ikrbbeobriiunqcsubqy`, `us-east-1`, in the founder-selected organization. Provider quote was $0/month at creation.
-- Auth Site URL is the staging app origin. Allowed callbacks are `/auth/confirm` and `/auth/confirm?next=**` on that origin. Confirmation remains enabled; no custom mail service has been configured.
+- Auth Site URL is the staging app origin. Allowed callbacks are `/auth/confirm` and `/auth/confirm?next=**` on that origin. Confirmation remains enabled. Custom Resend SMTP sends as `AnteHabit <no-reply@auth.antehabit.com>`.
 - Two versioned migrations are recorded in the hosted database. Local filenames match the returned migration versions to keep future deployment history consistent.
 - Verification used three synthetic, preconfirmed accounts. Two joined a five-day synthetic challenge; the third was denied access. Credentials are kept outside the repository. Do not use these accounts for personal records.
 
-The hosted test verifies existing-account password sign-in, challenge writes/reads, server actions, and Storage policies. It does not verify signup mail delivery or clicking a real confirmation email. Staging is suitable for the synthetic challenge rehearsal; broader enrollment remains gated by the launch checklist.
+The hosted test verifies existing-account password sign-in, challenge writes/reads, server actions, and Storage policies. Real signup and recovery emails reached the founder's Gmail aliases with SPF, DKIM, and DMARC passing. The confirmation link completed signup, created the profile, and returned to the requested private challenge without granting membership. The founder completed password reset and fresh sign-in; the session survived reload, the used reset token was rejected, and direct reset-form access required a fresh grant. Database checks showed only the new sign-in session remained. Staging is ready for a small supervised tester rehearsal using sample records; public launch remains gated by the launch checklist.
 
 ## Confirmation and password recovery
 
@@ -77,4 +77,8 @@ Signup and resend requests preserve the internal challenge destination. Configur
 
 Set a separate server-only `AUTH_FLOW_SECRET` (at least 32 characters) for each deployment environment. Never prefix it with `NEXT_PUBLIC_`. Staging Production and Preview signing keys are configured separately; local development uses its own ignored key.
 
-Provider setup status: the founder selected Resend. The requested Vercel Marketplace resource is `antehabit-auth-staging`, free plan, `auth.antehabit.com`, `us-east-1`. Installation is waiting on the user's marketplace terms acceptance. No SMTP credential, verified sender domain, or external email-delivery proof exists yet. After acceptance, complete the same installation, verify its returned DNS records, configure Supabase SMTP with the provider's current settings and a dedicated sender, disable click tracking, and run signup/confirmation/resend/recovery tests against real mailboxes. Keep email confirmation enabled. Do not describe tester email access as ready until those checks pass.
+Provider setup status (December 1): Resend's direct Free account under the founder-selected email owns verified `auth.antehabit.com`, `us-east-1`. Marketplace terms were accepted, but its free resource plan was disabled; no paid plan was purchased. A dedicated send-only key restricted to this domain is stored in Supabase's encrypted SMTP configuration (`smtp.resend.com:465`, username `resend`). Click/open tracking is off. Namecheap now contains the returned DKIM TXT, `rsend.auth` and `send.auth` CNAMEs, and recommended DMARC record; existing root website and mail records were retained. Both versioned HTML templates are saved; signup subject is `Confirm your AnteHabit account`, recovery subject is `Reset your AnteHabit password`. Supabase cached an earlier signup template for approximately ten minutes; the later received email was verified to contain exactly one branded link and no legacy verification URL. Signup confirmation, resend delivery, recovery delivery, and the recovery grant/form have been exercised. Password save/new-password login, expired-session rejection, reused-link rejection, and revocation of earlier sessions are verified. With explicit founder approval, the dedicated staging project’s Vercel account gate is disabled. Cookie-free checks reach signup, recovery and the private agreement while dashboard/challenge routes require app login and the deadline endpoint requires its secret. Non-launch origins emit noindex metadata. No outside tester invitations have been sent.
+
+## Tester rehearsal
+
+A private December 3–7, 2026 rehearsal in America/Chicago is prepared under the founder-controlled, email-verified test account. It remains in the inviting state with one host; invite participants before locking rules, and start only after everyone has accepted. At least two members are required. The private invitation is delivered to the founder outside this public repository. Start with 5–8 testers using sample logs and non-sensitive photos. Reminders, account deletion/retention, real-phone checks, and the full launch checklist remain pending.

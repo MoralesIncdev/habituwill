@@ -3,8 +3,15 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const siteUrl = new URL(
+  process.env.NEXT_PUBLIC_SITE_URL || "https://antehabit.com",
+);
+const launchDomain = ["antehabit.com", "www.antehabit.com"].includes(
+  siteUrl.hostname,
+);
 export const metadata: Metadata = {
-  metadataBase: new URL("https://antehabit.com"),
+  metadataBase: siteUrl,
+  robots: launchDomain ? undefined : { index: false, follow: false },
   title: {
     default: "AnteHabit — Keep your word. Find your people.",
     template: "%s · AnteHabit",

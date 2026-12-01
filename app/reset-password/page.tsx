@@ -23,7 +23,7 @@ export default async function ResetPasswordPage() {
           {context ? "Choose a new password." : "Use a fresh reset link."}
         </h1>
         {context ? (
-          <ResetPasswordForm />
+          <ResetPasswordForm next={context.next} />
         ) : (
           <>
             <p className="muted">

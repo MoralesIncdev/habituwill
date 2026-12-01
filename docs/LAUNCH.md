@@ -1,6 +1,6 @@
 # January 1, 2027 launch
 
-Status as of December 1: dedicated Vercel and Supabase staging projects are connected at https://antehabit-staging.vercel.app. Two schema migrations are applied. Independent synthetic accounts passed the shared challenge and private-photo checks; a browser submission survived reload and was visible to another account. No purchased-domain DNS change or real-participant rehearsal has occurred.
+Status as of December 1: dedicated Vercel and Supabase staging projects are connected at https://antehabit-staging.vercel.app. Two schema migrations are applied. Independent synthetic accounts passed the shared challenge and private-photo checks; a browser submission survived reload and was visible to another account. The `auth.antehabit.com` sender DNS is verified; real signup/recovery, password save and fresh sign-in are verified. Public tester access is explicitly approved and enabled on staging. Website-domain routing and a real-participant rehearsal remain pending.
 
 ## Product contract
 
@@ -28,7 +28,7 @@ Dates are targets, not claims of completion. If the group loop or privacy contro
 
 Use a test project and synthetic records. Record the deployment URL, commit, migration versions, test date, and results. Use two independent browser sessions plus an outsider session.
 
-- [ ] Signup, actual email confirmation, sign in/out, session refresh, and invite destination after authentication work. Password reset and expired-link recovery are usable.
+- [x] Signup, actual email confirmation, sign in/out, session refresh, and invite destination after authentication work. Password reset and expired-link recovery are usable.
 - [ ] Host creates a future-dated challenge with explicit timezone and dates. An invite holder can see the agreement without seeing participants or proof.
 - [ ] Participant accepts the agreement and joins once. A non-host cannot start; one-member groups cannot start. Host starts with at least two. Late joins and rule edits are rejected.
 - [ ] Each participant submits required logs; both sessions see the same records. Repeated submission updates only today's record. Refresh/sign-in on another device preserves state.
@@ -45,7 +45,7 @@ Use a test project and synthetic records. Record the deployment URL, commit, mig
 
 Implemented: branded landing page; explicit isolated sample; Supabase auth callback/session plumbing; private challenge creation; agreement acceptance/invitations; host start; shared daily proof; optional private photos; group feed/roster; timezone-based elimination and completion; audit events; protected deadline endpoint; additive schema and authorization tests.
 
-Not yet implemented or verified: real email delivery and password reset; automated reminders; a shareable finish recap; account deletion and retention jobs; reporting/moderation; outage/grace/appeal policy and tooling; operational monitoring/backups; real-device and email integration tests; rehearsal; public launch and purchased-domain routing. The default no-cash increment is not a final decision about future paid stakes.
+Not yet implemented or verified: automated reminders; a shareable finish recap; account deletion and retention jobs; reporting/moderation; outage/grace/appeal policy and tooling; operational monitoring/backups; real-device tests; rehearsal; public launch and website-domain routing. The default no-cash increment is not a final decision about future paid stakes.
 
 ## Rehearsal signals
 
@@ -59,10 +59,20 @@ Passed with synthetic preconfirmed fixtures: three independent password sessions
 
 Supabase's advisors completed security, performance, and health checks with no critical findings. They flag the deliberate privileged RPC endpoints, the anonymous invitation preview, one profile-policy initialization optimization, and three missing foreign-key indexes. The RPCs are the intentional scoped write API, with explicit authorization and execute grants; invitation preview exposes agreement details only. Keep these exceptions under review and address the performance items before growing beyond the small cohort. Do not call this an entirely clean advisor report.
 
-The auth Site URL and callback allowlist are configured for the staging origin. Real signup email delivery and confirmation have not been exercised. Mobile camera/upload behavior, scheduled deadline operation, finish recap, recovery/deletion, retention, moderation, and outage handling remain release gates.
+The auth Site URL and callback allowlist are configured for the staging origin. Real signup delivery and confirmation are exercised below. Mobile camera/upload behavior, scheduled deadline operation, finish recap, account deletion, retention, moderation, and outage handling remain release gates.
 
 ## Email onboarding increment
 
 Implemented and locally validated: a deliberate confirmation step before consuming an email token, cross-device token-hash confirmation, resend confirmation, forgot-password requests, a reset form requiring a signed user/session-bound recovery grant, expiry/tamper checks, and return to the original invitation after fresh sign-in. Dedicated recovery signing keys are configured in the staging hosting project. Twelve automated tests, lint, build and type checking pass.
 
-Resend's free sender for `auth.antehabit.com` is selected. Vercel requires the user's marketplace terms acceptance before provisioning it. Pending: complete provider installation, verify DNS, configure Supabase custom SMTP, apply the versioned email templates, verify actual received signup and recovery emails, and exercise expired/reused links. Invite outside testers only after sender verification and delivery are confirmed. No tester invitation emails have been sent.
+Resend's direct Free account now owns verified `auth.antehabit.com`. The user accepted Marketplace terms, but Marketplace resource creation rejected its disabled free plan; no paid plan was purchased. Namecheap contains the actual returned DKIM TXT and two sending CNAME records plus recommended DMARC. A domain-restricted send-only key is stored only in Supabase's encrypted SMTP configuration. Sender: `AnteHabit <no-reply@auth.antehabit.com>`; link/open tracking remains off. Both versioned email templates are active, with signup subject `Confirm your AnteHabit account` and recovery subject `Reset your AnteHabit password`.
+
+Received signup, resend, and recovery messages in founder-owned Gmail aliases; SPF, DKIM, and DMARC passed. Fixed a duplicate body left by the dashboard editor, verified the saved source against the versioned template, and waited through Supabase's approximately ten-minute template cache before verifying a received signup email with exactly one branded action link. Confirmation GET/reload left the token usable; deliberate POST confirmed the account, created its profile, and preserved the challenge destination. The new account correctly could not read the private challenge. Recovery GET/reload and deliberate POST reached the protected new-password form.
+
+The founder entered and saved a new password and signed in. Browser verification showed the authenticated dashboard survived reload. Replaying the consumed recovery token offered a fresh-email path, and direct reset-form access required a fresh recovery grant. The database showed a single active session created at the new password sign-in; earlier sessions were revoked. A naturally expired grant was also rejected and recovered with a newly delivered email. The reset error now includes a direct fresh-email link preserving the challenge destination. The original ephemeral test password was not retained, so old-password rejection was not directly exercised.
+
+The founder explicitly approved removing Vercel Authentication from the dedicated staging project, including its existing and future deployments. Cookie-free requests reach signup, forgot-password, and the private invitation agreement without a Vercel redirect; dashboard/challenge routes still redirect to AnteHabit login, and unauthenticated deadline processing returns 401. Non-launch origins emit noindex metadata. No tester invitation emails have been sent.
+
+## Prepared tester rehearsal
+
+A private December 3–7, 2026 challenge in America/Chicago is in the inviting state under the founder-controlled email-test account. One host has accepted; a minimum of two members is required to start. The founder receives the invitation outside the repository and can share it with 5–8 consenting testers. Have everyone join and accept before locking rules. Use sample logs and non-sensitive photos while testing. Observe actual phone behavior and collect failures before expanding enrollment. Reminders, account deletion/retention, moderation, backup/restore, scheduling, and production-domain launch remain separate release gates.
