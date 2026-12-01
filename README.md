@@ -82,3 +82,7 @@ Provider setup status (December 1): Resend's direct Free account under the found
 ## Tester rehearsal
 
 A private December 3–7, 2026 rehearsal in America/Chicago is prepared under the founder-controlled, email-verified test account. It remains in the inviting state with one host; invite participants before locking rules, and start only after everyone has accepted. At least two members are required. The private invitation is delivered to the founder outside this public repository. Start with 5–8 testers using sample logs and non-sensitive photos. Reminders, account deletion/retention, real-phone checks, and the full launch checklist remain pending.
+
+## Staging monitoring
+
+Checkly checks the sign-in page and uncached Supabase Auth/database health every two minutes, with failure and recovery email alerts to the founder. Rollbar captures browser/React and server request errors with strict data scrubbing and no replay. Controlled downtime/recovery notifications and a sanitized SDK error alert reached the requested inbox. See [the monitoring evidence and operator procedure](docs/LAUNCH.md#staging-monitoring--december-1) for scope, limits, and the remaining launch gates. Optional token names are documented in `.env.example`; the server token must stay server-only.
