@@ -2,6 +2,44 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { safeError, scrubPayload } from "../lib/monitoring";
 import { probeHealth } from "../lib/health";
+import { createServer } from "node:http";
+import Rollbar from "rollbar";
+import { monitoringOptions } from "../lib/monitoring";
+
+test("the complete SDK pipeline transmits only the sanitized payload", async () => {
+  let payload = "";
+  const server = createServer((request, response) => {
+    request.setEncoding("utf8");
+    request.on("data", (chunk) => {
+      payload += chunk;
+    });
+    request.on("end", () => {
+      response.setHeader("Content-Type", "application/json");
+      response.end('{"err":0,"result":{"uuid":"test"}}');
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== "string");
+    const reporter = new Rollbar({
+      ...monitoringOptions("test-token"),
+      endpoint: `http://127.0.0.1:${address.port}/api/1/item/`,
+    });
+    await new Promise<void>((resolve, reject) =>
+      reporter.error(new Error("PRIVATE"), { proof: "PRIVATE" }, (error) =>
+        error ? reject(error) : resolve(),
+      ),
+    );
+    assert.equal(payload.includes("PRIVATE"), false);
+    assert.equal(payload.includes("diagnostic"), false);
+    assert.equal(payload.includes("configured_options"), false);
+    assert.equal(JSON.parse(payload).data.environment, "staging");
+    assert.match(payload, /AnteHabit application error/);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
 
 test("monitoring excludes messages, tokens, personal data, and source context", () => {
   const data = {

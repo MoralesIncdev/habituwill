@@ -36,6 +36,7 @@ export function scrubPayload(data: Record<string, unknown>) {
         frames,
       },
     },
+    notifier: { name: "rollbar", version: "4.2.1" },
   });
 }
 
@@ -56,6 +57,12 @@ export function monitoringOptions(accessToken: string): Rollbar.Configuration {
     timeout: 3000,
     payload: { environment: "staging" },
     transform: scrubPayload,
+    // The SDK adds diagnostic/configuration fields after transform. Scrub
+    // again at the final queue predicate before transmitting the payload.
+    checkIgnore: (_uncaught, _args, data) => {
+      scrubPayload(data);
+      return false;
+    },
   };
 }
 
