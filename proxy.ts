@@ -29,6 +29,8 @@ export const config = {
     "/join/:path*",
     "/login",
     "/signup",
+    "/forgot-password",
+    "/reset-password",
     "/profile",
     "/auth/:path*",
   ],

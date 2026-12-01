@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; notice?: string }>;
 }) {
   if (!isConfigured()) redirect("/preview");
   const params = await searchParams;
@@ -19,10 +19,15 @@ export default async function LoginPage({
         <p className="muted">
           Your next check-in is a small commitment worth keeping.
         </p>
+        {params.notice === "password-reset" && (
+          <p role="status">
+            Your password has been changed. Sign in with your new password.
+          </p>
+        )}
         {params.error && (
           <p className="form-error" role="alert">
-            That confirmation link could not be verified. Try signing in or
-            request a new confirmation from signup.
+            That confirmation link could not be verified. Try signing in or use
+            the confirmation email link below to request a fresh one.
           </p>
         )}
         <AuthForm mode="login" next={params.next || "/dashboard"} />

@@ -60,3 +60,9 @@ Passed with synthetic preconfirmed fixtures: three independent password sessions
 Supabase's advisors completed security, performance, and health checks with no critical findings. They flag the deliberate privileged RPC endpoints, the anonymous invitation preview, one profile-policy initialization optimization, and three missing foreign-key indexes. The RPCs are the intentional scoped write API, with explicit authorization and execute grants; invitation preview exposes agreement details only. Keep these exceptions under review and address the performance items before growing beyond the small cohort. Do not call this an entirely clean advisor report.
 
 The auth Site URL and callback allowlist are configured for the staging origin. Real signup email delivery and confirmation have not been exercised. Mobile camera/upload behavior, scheduled deadline operation, finish recap, recovery/deletion, retention, moderation, and outage handling remain release gates.
+
+## Email onboarding increment
+
+Implemented and locally validated: a deliberate confirmation step before consuming an email token, cross-device token-hash confirmation, resend confirmation, forgot-password requests, a reset form requiring a signed user/session-bound recovery grant, expiry/tamper checks, and return to the original invitation after fresh sign-in. Dedicated recovery signing keys are configured in the staging hosting project. Twelve automated tests, lint, build and type checking pass.
+
+Resend's free sender for `auth.antehabit.com` is selected. Vercel requires the user's marketplace terms acceptance before provisioning it. Pending: complete provider installation, verify DNS, configure Supabase custom SMTP, apply the versioned email templates, verify actual received signup and recovery emails, and exercise expired/reused links. Invite outside testers only after sender verification and delivery are confirmed. No tester invitation emails have been sent.

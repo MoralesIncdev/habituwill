@@ -77,6 +77,11 @@ export default function AuthForm({
         >
           Return to sign in
         </Link>
+        <p className="small">
+          <Link href={"/auth/problem?next=" + encodeURIComponent(destination)}>
+            Need a new confirmation email?
+          </Link>
+        </p>
       </div>
     );
   return (
@@ -110,6 +115,7 @@ export default function AuthForm({
           type="password"
           autoComplete={mode === "signup" ? "new-password" : "current-password"}
           minLength={mode === "signup" ? 12 : undefined}
+          maxLength={mode === "signup" ? 128 : undefined}
           required
           placeholder={
             mode === "signup" ? "At least 12 characters" : "Your password"
@@ -128,6 +134,18 @@ export default function AuthForm({
             ? "Create account"
             : "Sign in"}
       </button>
+      {mode === "login" && (
+        <div className="form-stack small">
+          <Link
+            href={"/forgot-password?next=" + encodeURIComponent(destination)}
+          >
+            Forgot your password?
+          </Link>
+          <Link href={"/auth/problem?next=" + encodeURIComponent(destination)}>
+            Resend confirmation email
+          </Link>
+        </div>
+      )}
       <p className="muted small">
         {mode === "signup" ? "Already have an account?" : "New to AnteHabit?"}{" "}
         <Link

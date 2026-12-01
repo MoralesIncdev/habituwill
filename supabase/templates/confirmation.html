@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Confirm your AnteHabit email</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 32px 20px;
+      background: #f5f7f4;
+      font-family: Arial, sans-serif;
+      color: #172f28;
+    "
+  >
+    <main
+      style="
+        max-width: 520px;
+        margin: auto;
+        padding: 32px;
+        background: white;
+        border-radius: 12px;
+      "
+    >
+      <p style="font-weight: bold; font-size: 20px">AnteHabit</p>
+      <h1 style="font-size: 26px">Confirm your email address</h1>
+      <p>
+        Confirm this email address to finish creating your AnteHabit account.
+      </p>
+      <p style="margin: 28px 0">
+        <a
+          href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next={{ .RedirectTo }}"
+          style="
+            display: inline-block;
+            background: #ff6545;
+            color: #172f28;
+            padding: 14px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-decoration: none;
+          "
+          >Confirm email</a
+        >
+      </p>
+      <p>
+        The link opens a confirmation screen. Your challenge invitation will be
+        waiting after confirmation.
+      </p>
+      <p style="font-size: 14px; color: #586961">
+        If you did not create an AnteHabit account, ignore this email.
+      </p>
+    </main>
+  </body>
+</html>
