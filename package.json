@@ -15,7 +15,8 @@
     "@supabase/supabase-js": "^2.120.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "rollbar": "4.2.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",

@@ -1,6 +1,15 @@
 "use client";
 import Link from "next/link";
-export default function ErrorPage({ reset }: { reset: () => void }) {
+import { useEffect } from "react";
+import { reportClientError } from "@/lib/monitoring-client";
+export default function ErrorPage({
+  error,
+  reset,
+}: {
+  error: Error;
+  reset: () => void;
+}) {
+  useEffect(() => reportClientError(error), [error]);
   return (
     <main className="auth-page">
       <section className="auth-card">
